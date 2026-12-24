@@ -1,0 +1,19 @@
+services:
+  tenantguard:
+    build: .
+    environment:
+      TENANTGUARD_ADDR: "0.0.0.0:8787"
+      TENANTGUARD_TOKEN: "${TENANTGUARD_TOKEN:?set TENANTGUARD_TOKEN}"
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - ./examples/policies/policy.json:/policy.json:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    cpus: 1
+    pids_limit: 64
+    networks: [decisions]
+networks:
+  decisions: {}

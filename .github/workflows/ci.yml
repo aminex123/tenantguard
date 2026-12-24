@@ -1,0 +1,64 @@
+name: Check TenantGuard
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Laravel ${{ matrix.laravel }} / PHP 8.4.29
+    strategy:
+      fail-fast: false
+      matrix:
+        laravel: [12, 13]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: '8.4.29'
+          extensions: curl, mbstring, pdo_sqlite
+          tools: composer:2.11.4
+          coverage: none
+      - run: make build
+      - run: sh adapters/laravel/tests/compatibility.sh ${{ matrix.laravel }}
+      # Run framework-independent and locked development checks once.
+      - if: matrix.laravel == 13
+        run: find adapters/laravel/src adapters/laravel/config adapters/laravel/tests examples/laravel -name '*.php' -print0 | xargs -0 -n1 php -l
+      - if: matrix.laravel == 13
+        run: composer install --no-plugins --no-scripts --no-interaction
+        working-directory: adapters/laravel
+      - if: matrix.laravel == 13
+        run: make verify cross
+      - if: matrix.laravel == 13
+        run: composer audit
+        working-directory: adapters/laravel
+      - if: matrix.laravel == 13
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+      - if: matrix.laravel == 13
+        run: docker build .
+      - if: matrix.laravel == 13
+        name: Verify release binaries and checksums
+        run: |
+          test "$(bin/tenantguard version)" = v0.1.1-rc.1
+          sh scripts/artifacts.sh
+          bin/release/tenantguard-v0.1.1-rc.1-linux-amd64 validate --config examples/policies/policy.json
+  secrets-scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go install github.com/zricethezav/gitleaks/v8@v8.28.0
+      - run: gitleaks git --redact --log-opts="--all" .

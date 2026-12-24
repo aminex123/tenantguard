@@ -1,0 +1,12 @@
+.tools/
+bin/
+vendor/
+.env*
+.DS_Store
+/tenantguard
+*.pem
+*.key
+*.sqlite*
+/secrets/
+*.test
+*.out

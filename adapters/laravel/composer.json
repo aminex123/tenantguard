@@ -1,0 +1,31 @@
+{
+    "name": "dalguard/tenantguard",
+    "description": "Explicit TenantGuard ownership checks for Laravel",
+    "homepage": "https://github.com/aminex123/tenantguard",
+    "authors": [
+        {
+            "name": "Amine Ait Bella",
+            "homepage": "https://github.com/aminex123",
+            "role": "Creator and maintainer"
+        }
+    ],
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "ext-curl": "*",
+        "illuminate/auth": "^12.0 || ^13.0",
+        "illuminate/support": "^12.0 || ^13.0",
+        "psr/log": "^3.0"
+    },
+    "require-dev": {
+        "ext-pdo_sqlite": "*",
+        "laravel/framework": "^12.0 || ^13.0",
+        "phpstan/phpstan": "^2.1"
+    },
+    "autoload": {"psr-4": {"Dalguard\\TenantGuard\\": "src/"}},
+    "extra": {"laravel": {"providers": ["Dalguard\\TenantGuard\\TenantGuardProvider"]}},
+    "scripts": {
+        "test": "php tests/run.php",
+        "analyse": "phpstan analyse src --level=6 --no-progress"
+    }
+}

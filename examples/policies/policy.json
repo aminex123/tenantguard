@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "policies": [
+    {
+      "name": "invoice_isolation",
+      "resource": "invoice",
+      "actions": ["read", "create", "update", "delete", "export"],
+      "require_tenant_match": true
+    },
+    {
+      "name": "document_isolation",
+      "resource": "document",
+      "actions": ["read", "update", "delete"],
+      "require_tenant_match": true
+    }
+  ]
+}
