@@ -39,7 +39,7 @@ jobs:
         run: composer audit
         working-directory: adapters/laravel
       - if: matrix.laravel == 13
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
       - if: matrix.laravel == 13
         run: docker build .
       - if: matrix.laravel == 13
